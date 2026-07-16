@@ -1,0 +1,97 @@
+[
+  {
+    "ContainingType": "HRErp.Attendance.Api.Controllers.AttendanceLogsController",
+    "Method": "CheckIn",
+    "RelativePath": "api/v1/AttendanceLogs/checkin",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "dto",
+        "Type": "HRErp.Attendance.Api.DTOs.CheckInDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Attendance.Api.Controllers.AttendanceLogsController",
+    "Method": "CheckOut",
+    "RelativePath": "api/v1/AttendanceLogs/checkout",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "dto",
+        "Type": "HRErp.Attendance.Api.DTOs.CheckOutDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Attendance.Api.Controllers.AttendanceLogsController",
+    "Method": "GetMine",
+    "RelativePath": "api/v1/AttendanceLogs/mine",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "month",
+        "Type": "System.Nullable\u00601[[System.Int32, System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "year",
+        "Type": "System.Nullable\u00601[[System.Int32, System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Attendance.Api.Controllers.AttendanceLogsController",
+    "Method": "GetRecap",
+    "RelativePath": "api/v1/AttendanceLogs/recap",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "date",
+        "Type": "System.Nullable\u00601[[System.DateTime, System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Attendance.Api.Controllers.HolidaysController",
+    "Method": "GetAll",
+    "RelativePath": "api/v1/Holidays",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Attendance.Api.Controllers.HolidaysController",
+    "Method": "Create",
+    "RelativePath": "api/v1/Holidays",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "dto",
+        "Type": "HRErp.Attendance.Api.Models.Holiday",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  }
+]

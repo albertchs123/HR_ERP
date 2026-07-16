@@ -1,0 +1,6 @@
+@HRErp.Identity.Api_HostAddress = http://localhost:5015
+
+GET {{HRErp.Identity.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

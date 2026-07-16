@@ -1,0 +1,57 @@
+﻿@inherits LayoutComponentBase
+@inject IHttpContextAccessor HttpContextAccessor
+
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row px-4">
+            <div class="topbar-title">
+                <i class="bi bi-speedometer2"></i> HR ERP Admin
+            </div>
+            @if (IsAuthenticated)
+            {
+                <div class="topbar-user">
+                    <span class="role-badge">@RoleName</span>
+                    <span class="avatar-circle avatar-sm">@Initials</span>
+                    <span class="user-name">@UserName</span>
+                    <form method="post" action="/logout" class="d-inline ms-2">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+            }
+        </div>
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="" class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private bool IsAuthenticated => HttpContextAccessor.HttpContext?.User.Identity?.IsAuthenticated == true;
+    private string UserName => HttpContextAccessor.HttpContext?.User.Identity?.Name ?? "";
+    private string RoleName => HttpContextAccessor.HttpContext?.User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
+    private string Initials
+    {
+        get
+        {
+            var name = UserName;
+            return string.IsNullOrWhiteSpace(name) ? "?" : name.Substring(0, Math.Min(2, name.Length)).ToUpper();
+        }
+    }
+}

@@ -1,0 +1,107 @@
+﻿@inject IHttpContextAccessor HttpContextAccessor
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">
+            <span class="bi bi-building-fill" aria-hidden="true"></span> HR ERP
+        </a>
+    </div>
+</div>
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="nav flex-column">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill" aria-hidden="true"></span> Home
+            </NavLink>
+        </div>
+
+        @if (IsAdminUp)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="attendance-dashboard">
+                    <span class="bi bi-bar-chart-fill" aria-hidden="true"></span> Dashboard Absensi
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <button type="button" class="nav-link nav-group-toggle" @onclick="() => _kelolaOpen = !_kelolaOpen">
+                    <span class="bi bi-folder-fill" aria-hidden="true"></span> Manage
+                    <span class="bi bi-chevron-right chevron @(_kelolaOpen ? "chevron-open" : "")" aria-hidden="true"></span>
+                </button>
+            </div>
+            <div class="submenu @(_kelolaOpen ? "submenu-open" : "")">
+                <div class="nav-item">
+                    <NavLink class="nav-link" href="departments">
+                        <span class="bi bi-diagram-3-fill" aria-hidden="true"></span> Departemen
+                    </NavLink>
+                </div>
+                <div class="nav-item">
+                    <NavLink class="nav-link" href="positions">
+                        <span class="bi bi-person-badge-fill" aria-hidden="true"></span> Posisi
+                    </NavLink>
+                </div>
+                <div class="nav-item">
+                    <NavLink class="nav-link" href="shifts">
+                        <span class="bi bi-clock-fill" aria-hidden="true"></span> Shift
+                    </NavLink>
+                </div>
+                <div class="nav-item">
+                    <NavLink class="nav-link" href="employees">
+                        <span class="bi bi-people-fill" aria-hidden="true"></span> Karyawan
+                    </NavLink>
+                </div>
+            </div>
+
+            <div class="nav-item px-3">
+                <button type="button" class="nav-link nav-group-toggle" @onclick="() => _approvalOpen = !_approvalOpen">
+                    <span class="bi bi-check2-square" aria-hidden="true"></span> Approval
+                    <span class="bi bi-chevron-right chevron @(_approvalOpen ? "chevron-open" : "")" aria-hidden="true"></span>
+                </button>
+            </div>
+            <div class="submenu @(_approvalOpen ? "submenu-open" : "")">
+                <div class="nav-item">
+                    <NavLink class="nav-link" href="leave-approval">
+                        <span class="bi bi-calendar-check-fill" aria-hidden="true"></span> Leave Approval
+                    </NavLink>
+                </div>
+            </div>
+        }
+
+        <div class="nav-item px-3">
+            <button type="button" class="nav-link nav-group-toggle" @onclick="() => _layananOpen = !_layananOpen">
+                <span class="bi bi-person-workspace" aria-hidden="true"></span> Service
+                <span class="bi bi-chevron-right chevron @(_layananOpen ? "chevron-open" : "")" aria-hidden="true"></span>
+            </button>
+        </div>
+        <div class="submenu @(_layananOpen ? "submenu-open" : "")">
+            <div class="nav-item">
+                <NavLink class="nav-link" href="my-leave">
+                    <span class="bi bi-calendar-event-fill" aria-hidden="true"></span> My Leave
+                </NavLink>
+            </div>
+            <div class="nav-item">
+                <NavLink class="nav-link" href="attendance">
+                    <span class="bi bi-calendar2-check-fill" aria-hidden="true"></span> Absensi
+                </NavLink>
+            </div>
+        </div>
+
+        @* <div class="nav-item px-3 mt-3 logout-item">
+            <form method="post" action="/logout">
+                <button class="btn btn-sm btn-outline-danger w-100" type="submit">
+                    <span class="bi bi-box-arrow-right" aria-hidden="true"></span> Logout
+                </button>
+            </form>
+        </div> *@
+    </nav>
+</div>
+@code {
+    private bool _kelolaOpen = false;
+    private bool _approvalOpen = false;
+    private bool _layananOpen = false;
+
+    private bool IsAdminUp =>
+        HttpContextAccessor.HttpContext?.User.Identity?.IsAuthenticated == true &&
+        (HttpContextAccessor.HttpContext.User.IsInRole("Admin")
+         || HttpContextAccessor.HttpContext.User.IsInRole("SuperAdmin"));
+}

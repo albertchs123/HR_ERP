@@ -1,0 +1,88 @@
+﻿@page "/my-leave"
+@rendermode InteractiveServer
+@attribute [Authorize(Policy = "AllRoles")]
+@using System.Net.Http.Json
+@using Microsoft.AspNetCore.Authorization
+@inject HRErp.Web.Admin.Services.GatewayApiClient Api
+@inject IHttpContextAccessor HttpContextAccessor
+
+<h3>Ajukan Cuti</h3>
+<div class="row mb-4">
+    <div class="col-md-4">
+        <label>Jenis Cuti</label>
+        <select class="form-select" @bind="_leaveTypeId">
+            @foreach (var t in _leaveTypes)
+            {
+                <option value="@t.Id">@t.Name (sisa akan dicek sistem)</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3"><label>Mulai</label><input type="date" class="form-control" @bind="_startDate" /></div>
+    <div class="col-md-3"><label>Selesai</label><input type="date" class="form-control" @bind="_endDate" /></div>
+    <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" @onclick="Submit">Ajukan</button></div>
+    <div class="col-12 mt-2"><input class="form-control" placeholder="Alasan" @bind="_reason" /></div>
+    @if (!string.IsNullOrEmpty(_message))
+    {
+        <div class="alert alert-info mt-2">@_message</div>
+    }
+</div>
+<h5>Riwayat Pengajuan Saya</h5>
+<table class="table table-sm table-bordered">
+    <thead><tr><th>Jenis</th><th>Mulai</th><th>Selesai</th><th>Hari</th><th>Status</th></tr></thead>
+    <tbody>
+        @foreach (var r in _myRequests)
+        {
+            <tr><td>@r.LeaveTypeName</td><td>@r.StartDate.ToShortDateString()</td><td>@r.EndDate.ToShortDateString()</td><td>@r.TotalDays</td><td>@r.Status</td></tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private record LeaveTypeDto(int Id, string Name, int DefaultQuotaPerYear);
+    private record MyRequestDto(int Id, string LeaveTypeName, DateTime StartDate, DateTime EndDate, int TotalDays,
+    string Status);
+    private class ApiEnvelope<T>
+    {
+        public bool Success { get; set; }
+        public T? Data { get; set; }
+        public string?
+    Message
+        { get; set; }
+    }
+    private List<LeaveTypeDto> _leaveTypes = new();
+    private List<MyRequestDto> _myRequests = new();
+    private int _leaveTypeId;
+    private DateTime _startDate = DateTime.Today;
+    private DateTime _endDate = DateTime.Today;
+    private string _reason = "";
+    private string _message = "";
+    private string GetToken() => HttpContextAccessor.HttpContext?.User.FindFirst("access_token")?.Value ?? "";
+    protected override async Task OnInitializedAsync()
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        var types = await client.GetFromJsonAsync<ApiEnvelope<List<LeaveTypeDto>>>("leave/api/v1/leavetypes");
+        _leaveTypes = types?.Data ?? new();
+        if (_leaveTypes.Count > 0) _leaveTypeId = _leaveTypes[0].Id;
+        await LoadMyRequests();
+    }
+    private async Task LoadMyRequests()
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        var result = await client.GetFromJsonAsync<ApiEnvelope<List<MyRequestDto>>>("leave/api/v1/leaverequests/mine");
+        _myRequests = result?.Data ?? new();
+    }
+    private async Task Submit()
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        var resp = await client.PostAsJsonAsync("leave/api/v1/leaverequests", new
+        {
+            leaveTypeId = _leaveTypeId,
+            startDate = _startDate,
+            endDate = _endDate,
+            reason = _reason
+        });
+        var body = await resp.Content.ReadFromJsonAsync<ApiEnvelope<string>>();
+        _message = body?.Message ?? (resp.IsSuccessStatusCode ? "Berhasil" : "Gagal");
+        await LoadMyRequests();
+    }
+}

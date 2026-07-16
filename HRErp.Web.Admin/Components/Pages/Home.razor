@@ -1,0 +1,53 @@
+﻿@page "/"
+@inject IHttpContextAccessor HttpContextAccessor
+@inject NavigationManager Nav
+
+@if (IsAuthenticated)
+{
+    <div class="welcome-banner mb-4">
+        <div>
+            <h1>Selamat datang, @UserName!</h1>
+            <p class="text-muted mb-0">Role kamu: <span class="role-chip">@RoleName</span></p>
+        </div>
+        <i class="bi bi-person-workspace welcome-icon"></i>
+    </div>
+
+    @* @if (IsAdminUp)
+    {
+        <h5 class="section-title"><i class="bi bi-folder-fill"></i> Kelola</h5>
+        <div class="row g-3 mb-4">
+            <DashboardCard Icon="bi-diagram-3-fill" Title="Departemen" Href="departments" />
+            <DashboardCard Icon="bi-person-badge-fill" Title="Posisi" Href="positions" />
+            <DashboardCard Icon="bi-clock-fill" Title="Shift" Href="shifts" />
+            <DashboardCard Icon="bi-people-fill" Title="Karyawan" Href="employees" />
+        </div>
+
+        <h5 class="section-title"><i class="bi bi-check2-square"></i> Approval & Rekap</h5>
+        <div class="row g-3 mb-4">
+            <DashboardCard Icon="bi-calendar-check-fill" Title="Leave Approval" Href="leave-approval" />
+            <DashboardCard Icon="bi-bar-chart-fill" Title="Dashboard Absensi" Href="attendance-dashboard" />
+        </div>
+    }
+
+    <h5 class="section-title"><i class="bi bi-person-workspace"></i> Layanan Saya</h5>
+    <div class="row g-3">
+        <DashboardCard Icon="bi-calendar-event-fill" Title="My Leave" Href="my-leave" />
+        <DashboardCard Icon="bi-calendar2-check-fill" Title="Absensi" Href="attendance" />
+    </div> *@
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        if (!IsAuthenticated)
+        {
+            Nav.NavigateTo("/login", forceLoad: true);
+        }
+    }
+
+    private bool IsAuthenticated => HttpContextAccessor.HttpContext?.User.Identity?.IsAuthenticated == true;
+    private string UserName => HttpContextAccessor.HttpContext?.User.Identity?.Name ?? "";
+    private string RoleName => HttpContextAccessor.HttpContext?.User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
+    private bool IsAdminUp => HttpContextAccessor.HttpContext?.User.IsInRole("Admin") == true
+        || HttpContextAccessor.HttpContext?.User.IsInRole("SuperAdmin") == true;
+}

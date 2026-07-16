@@ -1,0 +1,11 @@
+D:\FILE\Project\HRErp\HRErp.Shared.Common\bin\Debug\net9.0\HRErp.Shared.Common.deps.json
+D:\FILE\Project\HRErp\HRErp.Shared.Common\bin\Debug\net9.0\HRErp.Shared.Common.dll
+D:\FILE\Project\HRErp\HRErp.Shared.Common\bin\Debug\net9.0\HRErp.Shared.Common.pdb
+D:\FILE\Project\HRErp\HRErp.Shared.Common\obj\Debug\net9.0\HRErp.Shared.Common.GeneratedMSBuildEditorConfig.editorconfig
+D:\FILE\Project\HRErp\HRErp.Shared.Common\obj\Debug\net9.0\HRErp.Shared.Common.AssemblyInfoInputs.cache
+D:\FILE\Project\HRErp\HRErp.Shared.Common\obj\Debug\net9.0\HRErp.Shared.Common.AssemblyInfo.cs
+D:\FILE\Project\HRErp\HRErp.Shared.Common\obj\Debug\net9.0\HRErp.Shared.Common.csproj.CoreCompileInputs.cache
+D:\FILE\Project\HRErp\HRErp.Shared.Common\obj\Debug\net9.0\HRErp.Shared.Common.dll
+D:\FILE\Project\HRErp\HRErp.Shared.Common\obj\Debug\net9.0\refint\HRErp.Shared.Common.dll
+D:\FILE\Project\HRErp\HRErp.Shared.Common\obj\Debug\net9.0\HRErp.Shared.Common.pdb
+D:\FILE\Project\HRErp\HRErp.Shared.Common\obj\Debug\net9.0\ref\HRErp.Shared.Common.dll

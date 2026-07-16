@@ -1,0 +1,299 @@
+﻿@page "/employees"
+@rendermode InteractiveServer
+@using System.Net.Http.Json
+@inject HRErp.Web.Admin.Services.GatewayApiClient Api
+@inject IHttpContextAccessor HttpContextAccessor
+@inject NavigationManager Navigation
+<PageTitle>Kelola Karyawan</PageTitle>
+<h3>Kelola Karyawan</h3>
+<button class="btn btn-primary mb-3" @onclick="OpenCreate">+ Tambah Karyawan</button>
+<table class="table table-bordered">
+    <thead>
+        <tr><th>Kode</th><th>Nama</th><th>Departemen</th><th>Posisi</th><th>Shift</th><th>Status</th><th>Akun</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var e in _employees)
+        {
+            <tr>
+                <td>@e.EmployeeCode</td>
+                <td>@e.FullName</td>
+                <td>@e.DepartmentName</td>
+                <td>@e.PositionName</td>
+                <td>@e.ShiftName</td>
+                <td>@e.Status</td>
+                <td>
+                    @if (e.UserId is null)
+                    {
+                        <button class="btn btn-sm btn-info" disabled="@(_processingId == e.Id)" @onclick="() =>
+                                                                                                CreateLogin(e)">
+                    @(_processingId == e.Id ? "Memproses..." : "Buat Akun")
+                </button>
+                                }
+                    else
+                    {
+                        <span class="badge bg-success">Sudah punya akun</span>
+                    }
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-warning" @onclick="() => OpenEdit(e)">Edit</button>
+                    <button class="btn btn-sm btn-danger" @onclick="() => Delete(e.Id)">Hapus</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+@if (_showForm)
+{
+    <div class="card p-3 mt-3" style="max-width:500px">
+        <h5>@(_editingId is null ? "Tambah" : "Edit") Karyawan</h5>
+        @if (_editingId is null)
+        {
+            <div class="mb-2"><label>Kode Karyawan</label><input class="form-control" @bind="_formEmployeeCode" /></div>
+        }
+        <div class="mb-2"><label>Nama Lengkap</label><input class="form-control" @bind="_formFullName" /></div>
+        <div class="mb-2">
+            <label>Jenis Kelamin</label>
+            <select class="form-control" @bind="_formGender">
+                <option value="L">Laki-laki</option>
+                <option value="P">Perempuan</option>
+            </select>
+        </div>
+        <div class="mb-2">
+            <label>Tanggal Lahir</label><input type="date" class="form-control"
+                                               @bind="_formBirthDate" />
+        </div>
+        <div class="mb-2"><label>Alamat</label><input class="form-control" @bind="_formAddress" /></div>
+        <div class="mb-2"><label>No. HP</label><input class="form-control" @bind="_formPhone" /></div>
+        <div class="mb-2">
+            <label>Departemen</label>
+            <select class="form-control" @bind="_formDepartmentId">
+                @foreach (var d in _departmentOptions)
+                {
+                    <option value="@d.Id">@d.Name</option>
+                }
+            </select>
+        </div>
+        <div class="mb-2">
+            <label>Posisi</label>
+            <select class="form-control" @bind="_formPositionId">
+                @foreach (var p in _positionOptions)
+                {
+                    <option value="@p.Id">@p.Name</option>
+                }
+            </select>
+        </div>
+        <div class="mb-2">
+            <label>Shift</label>
+            <select class="form-control" @bind="_formShiftId">
+                @foreach (var s in _shiftOptions)
+                {
+                    <option value="@s.Id">@s.Name</option>
+                }
+            </select>
+        </div>
+        @if (_editingId is null)
+        {
+            <div class="mb-2">
+                <label>Tanggal Masuk</label><input type="date" class="form-control"
+                                                   @bind="_formJoinDate" />
+            </div>
+        }
+        else
+        {
+            <div class="mb-2">
+                <label>Status</label>
+                <select class="form-control" @bind="_formStatus">
+                    <option value="Active">Active</option>
+                    <option value="OnLeave">OnLeave</option>
+                    <option value="Resigned">Resigned</option>
+                </select>
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(_formError))
+        {
+            <div class="alert alert-danger">@_formError</div>
+        }
+        <button class="btn btn-success" @onclick="Save">Simpan</button>
+        <button class="btn btn-secondary ms-2" @onclick="() => _showForm = false">Batal</button>
+    </div>
+}
+@code {
+    private record EmployeeDto(int Id, string EmployeeCode, string FullName, string Gender, DateTime BirthDate,
+    string Address, string Phone, int DepartmentId, string DepartmentName, int PositionId, string PositionName,
+    int ShiftId, string ShiftName, DateTime JoinDate, string Status, int? UserId);
+    private record OptionDto(int Id, string Name);
+    private record CreatedUserDto(int Id, string Username);
+    private class ApiEnvelope<T>
+    {
+        public bool Success { get; set; }
+        public T? Data { get; set; }
+        public string?
+    Message
+        { get; set; }
+    }
+    private List<EmployeeDto> _employees = new();
+    private List<OptionDto> _departmentOptions = new();
+    private List<OptionDto> _positionOptions = new();
+    private List<OptionDto> _shiftOptions = new();
+    private bool _showForm;
+    private int? _editingId;
+    private int? _processingId;
+    private string? _formError;
+    private string _formEmployeeCode = "";
+    private string _formFullName = "";
+    private string _formGender = "L";
+    private DateTime _formBirthDate = DateTime.Today.AddYears(-25);
+    private string _formAddress = "";
+    private string _formPhone = "";
+    private int _formDepartmentId;
+    private int _formPositionId;
+    private int _formShiftId;
+    private DateTime _formJoinDate = DateTime.Today;
+    private string _formStatus = "Active";
+    protected override async Task OnInitializedAsync()
+    {
+        var user = HttpContextAccessor.HttpContext?.User;
+        if (user?.Identity?.IsAuthenticated != true)
+        {
+            Navigation.NavigateTo("/login", forceLoad: true);
+            return;
+        }
+        if (!user.IsInRole("SuperAdmin") && !user.IsInRole("Admin"))
+        {
+            Navigation.NavigateTo("/", forceLoad: true);
+            return;
+        }
+        await LoadOptions();
+        await LoadData();
+    }
+    private string GetToken() => HttpContextAccessor.HttpContext?.User.FindFirst("access_token")?.Value ?? "";
+    private async Task LoadOptions()
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        var dept = await client.GetFromJsonAsync<ApiEnvelope<List<OptionDto>>>("employee/api/v1/departments");
+        var pos = await client.GetFromJsonAsync<ApiEnvelope<List<OptionDto>>>("employee/api/v1/positions");
+        var shift = await client.GetFromJsonAsync<ApiEnvelope<List<OptionDto>>>("employee/api/v1/shifts");
+        _departmentOptions = dept?.Data ?? new();
+        _positionOptions = pos?.Data ?? new();
+        _shiftOptions = shift?.Data ?? new();
+    }
+    private async Task LoadData()
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        var result = await client.GetFromJsonAsync<ApiEnvelope<List<EmployeeDto>>>("employee/api/v1/employees");
+        _employees = result?.Data ?? new();
+    }
+    private void OpenCreate()
+    {
+        _editingId = null;
+        _formError = null;
+        _formEmployeeCode = "";
+        _formFullName = "";
+        _formGender = "L";
+        _formBirthDate = DateTime.Today.AddYears(-25);
+        _formAddress = "";
+        _formPhone = "";
+        _formDepartmentId = _departmentOptions.FirstOrDefault()?.Id ?? 0;
+        _formPositionId = _positionOptions.FirstOrDefault()?.Id ?? 0;
+        _formShiftId = _shiftOptions.FirstOrDefault()?.Id ?? 0;
+        _formJoinDate = DateTime.Today;
+        _showForm = true;
+    }
+    private void OpenEdit(EmployeeDto e)
+    {
+        _editingId = e.Id;
+        _formError = null;
+        _formFullName = e.FullName;
+        _formGender = e.Gender;
+        _formBirthDate = e.BirthDate;
+        _formAddress = e.Address;
+        _formPhone = e.Phone;
+        _formDepartmentId = e.DepartmentId;
+        _formPositionId = e.PositionId;
+        _formShiftId = e.ShiftId;
+        _formStatus = e.Status;
+        _showForm = true;
+    }
+
+    private async Task Save()
+    {
+        _formError = null;
+        var client = Api.CreateAuthedClient(GetToken());
+        HttpResponseMessage resp;
+        if (_editingId is null)
+        {
+            resp = await client.PostAsJsonAsync("employee/api/v1/employees", new
+            {
+                employeeCode = _formEmployeeCode,
+                fullName = _formFullName,
+                gender = _formGender,
+                birthDate = _formBirthDate,
+                address = _formAddress,
+                phone = _formPhone,
+                departmentId = _formDepartmentId,
+                positionId = _formPositionId,
+                shiftId = _formShiftId,
+                joinDate = _formJoinDate
+            });
+        }
+        else
+        {
+            resp = await client.PutAsJsonAsync($"employee/api/v1/employees/{_editingId}", new
+            {
+                fullName = _formFullName,
+                gender = _formGender,
+                birthDate = _formBirthDate,
+                address = _formAddress,
+                phone = _formPhone,
+                departmentId = _formDepartmentId,
+                positionId = _formPositionId,
+                shiftId = _formShiftId,
+                status = _formStatus
+            });
+        }
+        if (!resp.IsSuccessStatusCode)
+        {
+            var err = await resp.Content.ReadFromJsonAsync<ApiEnvelope<object>>();
+            _formError = err?.Message ?? "Gagal menyimpan data karyawan.";
+            return;
+        }
+        _showForm = false;
+        await LoadData();
+    }
+    private async Task Delete(int id)
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        await client.DeleteAsync($"employee/api/v1/employees/{id}");
+        await LoadData();
+    }
+    private async Task CreateLogin(EmployeeDto e)
+    {
+        _processingId = e.Id;
+        var client = Api.CreateAuthedClient(GetToken());
+        var username = e.EmployeeCode.ToLower();
+        var createUserResp = await client.PostAsJsonAsync("identity/api/v1/auth/create-user", new
+        {
+            username,
+            email = $"{username}@hrerp.local",
+            password = "Employee@123",
+            roleName = "Employee",
+            employeeId = e.Id
+        });
+        if (!createUserResp.IsSuccessStatusCode)
+        {
+            _processingId = null;
+            return;
+        }
+        var created = await createUserResp.Content.ReadFromJsonAsync<ApiEnvelope<CreatedUserDto>>();
+        if (created?.Data is not null)
+        {
+            await client.PostAsJsonAsync($"employee/api/v1/employees/{e.Id}/link-user", new
+            {
+                userId =
+            created.Data.Id
+            });
+        }
+        _processingId = null;
+        await LoadData();
+    }
+}

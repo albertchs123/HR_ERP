@@ -1,0 +1,31 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "HRErp.Identity.Api\\HRErp.Identity.Api.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "HRErp.Employee.Api\\HRErp.Employee.Api.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "HRErp.Leave.Api\\HRErp.Leave.Api.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "HRErp.Attendance.Api\\HRErp.Attendance.Api.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "HRErp.Gateway\\HRErp.Gateway.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "HRErp.Web.Admin\\HRErp.Web.Admin.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

@@ -1,0 +1,11 @@
+D:\FILE\Project\HRErp\HRErp.Shared.Contracts\bin\Debug\net9.0\HRErp.Shared.Contracts.deps.json
+D:\FILE\Project\HRErp\HRErp.Shared.Contracts\bin\Debug\net9.0\HRErp.Shared.Contracts.dll
+D:\FILE\Project\HRErp\HRErp.Shared.Contracts\bin\Debug\net9.0\HRErp.Shared.Contracts.pdb
+D:\FILE\Project\HRErp\HRErp.Shared.Contracts\obj\Debug\net9.0\HRErp.Shared.Contracts.GeneratedMSBuildEditorConfig.editorconfig
+D:\FILE\Project\HRErp\HRErp.Shared.Contracts\obj\Debug\net9.0\HRErp.Shared.Contracts.AssemblyInfoInputs.cache
+D:\FILE\Project\HRErp\HRErp.Shared.Contracts\obj\Debug\net9.0\HRErp.Shared.Contracts.AssemblyInfo.cs
+D:\FILE\Project\HRErp\HRErp.Shared.Contracts\obj\Debug\net9.0\HRErp.Shared.Contracts.csproj.CoreCompileInputs.cache
+D:\FILE\Project\HRErp\HRErp.Shared.Contracts\obj\Debug\net9.0\HRErp.Shared.Contracts.dll
+D:\FILE\Project\HRErp\HRErp.Shared.Contracts\obj\Debug\net9.0\refint\HRErp.Shared.Contracts.dll
+D:\FILE\Project\HRErp\HRErp.Shared.Contracts\obj\Debug\net9.0\HRErp.Shared.Contracts.pdb
+D:\FILE\Project\HRErp\HRErp.Shared.Contracts\obj\Debug\net9.0\ref\HRErp.Shared.Contracts.dll

@@ -1,0 +1,83 @@
+﻿@page "/attendance"
+@rendermode InteractiveServer
+@attribute [Authorize(Policy = "AllRoles")]
+@using System.Net.Http.Json
+@using Microsoft.AspNetCore.Authorization
+@inject HRErp.Web.Admin.Services.GatewayApiClient Api
+@inject IHttpContextAccessor HttpContextAccessor
+@inject IJSRuntime JS
+<h3>Absensi Saya</h3>
+<button class="btn btn-success me-2" @onclick="CheckIn">Check-In</button>
+<button class="btn btn-warning" @onclick="CheckOut">Check-Out</button>
+@if (!string.IsNullOrEmpty(_message))
+{
+    <div class="alert alert-info mt-3">@_message</div>
+}
+<h5 class="mt-4">Riwayat Bulan Ini</h5>
+<table class="table table-sm table-bordered">
+    <thead><tr><th>Tanggal</th><th>Check-In</th><th>Check-Out</th><th>Status</th></tr></thead>
+    <tbody>
+        @foreach (var r in _history)
+        {
+            <tr>
+                <td>@r.Date.ToShortDateString()</td>
+                <td>@r.CheckInTime</td>
+                <td>@r.CheckOutTime</td>
+                <td>@r.Status</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private record HistoryDto(DateTime Date, DateTime? CheckInTime, DateTime? CheckOutTime, string Status);
+    private class ApiEnvelope<T>
+    {
+        public bool Success { get; set; }
+        public T? Data { get; set; }
+        public string? Message { get; set; }
+    }
+    private class GeoResult { public double Lat { get; set; } public double Lng { get; set; } }
+    private List<HistoryDto> _history = new();
+    private string _message = "";
+    private string GetToken() => HttpContextAccessor.HttpContext?.User.FindFirst("access_token")?.Value ?? "";
+    protected override async Task OnInitializedAsync() => await LoadHistory();
+
+    private async Task LoadHistory()
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        var result = await client.GetFromJsonAsync<ApiEnvelope<List<HistoryDto>>>("attendance/api/v1/attendancelogs/mine");
+        _history = result?.Data ?? new();
+    }
+
+    private async Task CheckIn()
+    {
+        var geo = await JS.InvokeAsync<GeoResult>("getBrowserLocation");
+        var client = Api.CreateAuthedClient(GetToken());
+        var resp = await client.PostAsJsonAsync("attendance/api/v1/attendancelogs/checkin", new
+        {
+            latitude =
+        geo.Lat,
+            longitude = geo.Lng
+        });
+        var body = await resp.Content.ReadFromJsonAsync<ApiEnvelope<string>>();
+        _message = body?.Message ?? "";
+        await LoadHistory();
+    }
+
+    private async Task CheckOut()
+    {
+        var geo = await JS.InvokeAsync<GeoResult>("getBrowserLocation");
+        var client = Api.CreateAuthedClient(GetToken());
+        var resp = await client.PostAsJsonAsync("attendance/api/v1/attendancelogs/checkout", new
+        {
+            latitude =
+        geo.Lat,
+            longitude = geo.Lng
+        });
+        var body = await resp.Content.ReadFromJsonAsync<ApiEnvelope<string>>();
+        _message = body?.Message ?? "";
+        await LoadHistory();
+    }
+
+}

@@ -1,0 +1,696 @@
+{
+  "info": {
+    "name": "HR ERP - Full API Collection",
+    "description": "Koleksi lengkap semua endpoint yang sudah dibuat: Auth (Identity.Api), Master Data Departemen/Posisi/Shift (Employee.Api), Karyawan (Employee.Api), Cuti & Ijin (Leave.Api). Semua request lewat Gateway (baseUrl). Login dulu supaya {{accessToken}} keisi otomatis, baru request lain bisa jalan.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{accessToken}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5056", "type": "string" },
+    { "key": "accessToken", "value": "", "type": "string" },
+    { "key": "departmentId", "value": "", "type": "string" },
+    { "key": "positionId", "value": "", "type": "string" },
+    { "key": "shiftId", "value": "", "type": "string" },
+    { "key": "employeeId", "value": "", "type": "string" },
+    { "key": "userId", "value": "", "type": "string" },
+    { "key": "leaveRequestId", "value": "", "type": "string" },
+    { "key": "permissionRequestId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Login (superadmin)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"superadmin\",\n  \"password\": \"Admin@123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/identity/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["identity", "api", "v1", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const data = json.data || json.Data;",
+                  "const token = data && (data.accessToken || data.AccessToken);",
+                  "if (token) { pm.collectionVariables.set('accessToken', token); console.log('accessToken tersimpan'); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (karyawan k001)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"k001\",\n  \"password\": \"Employee@123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/identity/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["identity", "api", "v1", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const data = json.data || json.Data;",
+                  "const token = data && (data.accessToken || data.AccessToken);",
+                  "if (token) { pm.collectionVariables.set('accessToken', token); console.log('accessToken tersimpan (karyawan)'); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create User by Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"k002\",\n  \"password\": \"Employee@123\",\n  \"roleName\": \"Employee\",\n  \"employeeId\": {{employeeId}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/identity/api/v1/auth/create-user",
+              "host": ["{{baseUrl}}"],
+              "path": ["identity", "api", "v1", "auth", "create-user"]
+            },
+            "description": "roleName: SuperAdmin / Admin / Employee. Butuh login sebagai Admin/SuperAdmin dulu."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const data = json.data || json.Data;",
+                  "const id = data && (data.id || data.Id);",
+                  "if (id) { pm.collectionVariables.set('userId', id); console.log('userId tersimpan: ' + id); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Master Data - Departments",
+      "item": [
+        {
+          "name": "Get All Departments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/departments",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "departments"]
+            }
+          }
+        },
+        {
+          "name": "Get Department By Id",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/departments/{{departmentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "departments", "{{departmentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Create Department",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Information Technology\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/departments",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "departments"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const data = json.data || json.Data;",
+                  "const id = data && (data.id || data.Id);",
+                  "if (id) { pm.collectionVariables.set('departmentId', id); console.log('departmentId tersimpan: ' + id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Department",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Information Technology (Updated)\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/departments/{{departmentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "departments", "{{departmentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Department",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/departments/{{departmentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "departments", "{{departmentId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Master Data - Positions",
+      "item": [
+        {
+          "name": "Get All Positions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/positions",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "positions"]
+            }
+          }
+        },
+        {
+          "name": "Create Position",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Software Engineer\",\n  \"level\": 3\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/positions",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "positions"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const data = json.data || json.Data;",
+                  "const id = data && (data.id || data.Id);",
+                  "if (id) { pm.collectionVariables.set('positionId', id); console.log('positionId tersimpan: ' + id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Position",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Senior Software Engineer\",\n  \"level\": 4\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/positions/{{positionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "positions", "{{positionId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Position",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/positions/{{positionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "positions", "{{positionId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Master Data - Shifts",
+      "item": [
+        {
+          "name": "Get All Shifts",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/shifts",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "shifts"]
+            }
+          }
+        },
+        {
+          "name": "Create Shift",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Shift Pagi\",\n  \"startTime\": \"08:00:00\",\n  \"endTime\": \"17:00:00\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/shifts",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "shifts"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const data = json.data || json.Data;",
+                  "const id = data && (data.id || data.Id);",
+                  "if (id) { pm.collectionVariables.set('shiftId', id); console.log('shiftId tersimpan: ' + id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Shift",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Shift Pagi (Updated)\",\n  \"startTime\": \"07:30:00\",\n  \"endTime\": \"16:30:00\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/shifts/{{shiftId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "shifts", "{{shiftId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Shift",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/shifts/{{shiftId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "shifts", "{{shiftId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Employees",
+      "item": [
+        {
+          "name": "Get All Employees",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/employees",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "employees"]
+            }
+          }
+        },
+        {
+          "name": "Get Employee By Id",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/employees/{{employeeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "employees", "{{employeeId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get My Profile (/me)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/employees/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "employees", "me"]
+            },
+            "description": "Dipakai mobile app. Butuh login pakai akun karyawan (bukan superadmin)."
+          }
+        },
+        {
+          "name": "Create Employee",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeCode\": \"K002\",\n  \"fullName\": \"Karyawan Contoh\",\n  \"departmentId\": {{departmentId}},\n  \"positionId\": {{positionId}},\n  \"shiftId\": {{shiftId}},\n  \"joinDate\": \"2026-01-01\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/employees",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "employees"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const data = json.data || json.Data;",
+                  "const id = data && (data.id || data.Id);",
+                  "if (id) { pm.collectionVariables.set('employeeId', id); console.log('employeeId tersimpan: ' + id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Employee",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Karyawan Contoh (Updated)\",\n  \"departmentId\": {{departmentId}},\n  \"positionId\": {{positionId}},\n  \"shiftId\": {{shiftId}},\n  \"status\": \"Active\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/employees/{{employeeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "employees", "{{employeeId}}"]
+            }
+          }
+        },
+        {
+          "name": "Link User to Employee",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/employees/{{employeeId}}/link-user",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "employees", "{{employeeId}}", "link-user"]
+            },
+            "description": "Jalankan setelah 'Create User by Admin' supaya {{userId}} sudah terisi."
+          }
+        },
+        {
+          "name": "Delete Employee",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/employee/api/v1/employees/{{employeeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "api", "v1", "employees", "{{employeeId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Leave (Cuti)",
+      "item": [
+        {
+          "name": "Get Leave Types",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/leave/api/v1/leavetypes",
+              "host": ["{{baseUrl}}"],
+              "path": ["leave", "api", "v1", "leavetypes"]
+            }
+          }
+        },
+        {
+          "name": "Get My Leave Balance",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/leave/api/v1/leavebalances/mine",
+              "host": ["{{baseUrl}}"],
+              "path": ["leave", "api", "v1", "leavebalances", "mine"]
+            },
+            "description": "Butuh login pakai akun karyawan (punya employeeId claim)."
+          }
+        },
+        {
+          "name": "Create Leave Request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaveTypeId\": 1,\n  \"startDate\": \"2026-08-01\",\n  \"endDate\": \"2026-08-01\",\n  \"reason\": \"Keperluan keluarga\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/leave/api/v1/leaverequests",
+              "host": ["{{baseUrl}}"],
+              "path": ["leave", "api", "v1", "leaverequests"]
+            },
+            "description": "Butuh login pakai akun karyawan. leaveTypeId ambil dari 'Get Leave Types'."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const data = json.data || json.Data;",
+                  "if (data) { pm.collectionVariables.set('leaveRequestId', data); console.log('leaveRequestId tersimpan: ' + data); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get My Leave Requests",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/leave/api/v1/leaverequests/mine",
+              "host": ["{{baseUrl}}"],
+              "path": ["leave", "api", "v1", "leaverequests", "mine"]
+            }
+          }
+        },
+        {
+          "name": "Get Pending Leave Requests (Admin)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/leave/api/v1/leaverequests/pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["leave", "api", "v1", "leaverequests", "pending"]
+            },
+            "description": "Butuh login sebagai Admin/SuperAdmin."
+          }
+        },
+        {
+          "name": "Get All Leave Requests (Admin)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/leave/api/v1/leaverequests",
+              "host": ["{{baseUrl}}"],
+              "path": ["leave", "api", "v1", "leaverequests"]
+            },
+            "description": "Endpoint tambahan buat tabel Vue Approval Cuti (semua status, bukan cuma pending). Butuh login sebagai Admin/SuperAdmin."
+          }
+        },
+        {
+          "name": "Approve Leave Request",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } },
+            "url": {
+              "raw": "{{baseUrl}}/leave/api/v1/leaverequests/{{leaveRequestId}}/approve",
+              "host": ["{{baseUrl}}"],
+              "path": ["leave", "api", "v1", "leaverequests", "{{leaveRequestId}}", "approve"]
+            },
+            "description": "Butuh login sebagai Admin/SuperAdmin."
+          }
+        },
+        {
+          "name": "Reject Leave Request",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Kuota tim penuh di tanggal tersebut\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/leave/api/v1/leaverequests/{{leaveRequestId}}/reject",
+              "host": ["{{baseUrl}}"],
+              "path": ["leave", "api", "v1", "leaverequests", "{{leaveRequestId}}", "reject"]
+            },
+            "description": "Butuh login sebagai Admin/SuperAdmin."
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Permission (Ijin Harian)",
+      "item": [
+        {
+          "name": "Create Permission Request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"permissionType\": 0,\n  \"startDate\": \"2026-08-05\",\n  \"endDate\": \"2026-08-05\",\n  \"reason\": \"Sakit demam\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/leave/api/v1/permissionrequests",
+              "host": ["{{baseUrl}}"],
+              "path": ["leave", "api", "v1", "permissionrequests"]
+            },
+            "description": "Butuh login pakai akun karyawan. permissionType enum (int): 0=Sakit, 1=UrusanKeluarga, 2=DinasLuar, 3=Lainnya."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const data = json.data || json.Data;",
+                  "if (data) { pm.collectionVariables.set('permissionRequestId', data); console.log('permissionRequestId tersimpan: ' + data); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get My Permission Requests",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/leave/api/v1/permissionrequests/mine",
+              "host": ["{{baseUrl}}"],
+              "path": ["leave", "api", "v1", "permissionrequests", "mine"]
+            }
+          }
+        },
+        {
+          "name": "Get Pending Permission Requests (Admin)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/leave/api/v1/permissionrequests/pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["leave", "api", "v1", "permissionrequests", "pending"]
+            },
+            "description": "Butuh login sebagai Admin/SuperAdmin."
+          }
+        },
+        {
+          "name": "Approve Permission Request",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } },
+            "url": {
+              "raw": "{{baseUrl}}/leave/api/v1/permissionrequests/{{permissionRequestId}}/approve",
+              "host": ["{{baseUrl}}"],
+              "path": ["leave", "api", "v1", "permissionrequests", "{{permissionRequestId}}", "approve"]
+            },
+            "description": "Butuh login sebagai Admin/SuperAdmin."
+          }
+        },
+        {
+          "name": "Reject Permission Request",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Butuh surat dokter\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/leave/api/v1/permissionrequests/{{permissionRequestId}}/reject",
+              "host": ["{{baseUrl}}"],
+              "path": ["leave", "api", "v1", "permissionrequests", "{{permissionRequestId}}", "reject"]
+            },
+            "description": "Butuh login sebagai Admin/SuperAdmin."
+          }
+        }
+      ]
+    }
+  ]
+}

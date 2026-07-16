@@ -1,0 +1,178 @@
+[
+  {
+    "ContainingType": "HRErp.Leave.Api.Controllers.LeaveBalancesController",
+    "Method": "GetMine",
+    "RelativePath": "api/v1/LeaveBalances/mine",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Leave.Api.Controllers.LeaveRequestsController",
+    "Method": "Create",
+    "RelativePath": "api/v1/LeaveRequests",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "dto",
+        "Type": "HRErp.Leave.Api.DTOs.CreateLeaveRequestDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Leave.Api.Controllers.LeaveRequestsController",
+    "Method": "GetAll",
+    "RelativePath": "api/v1/LeaveRequests",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Leave.Api.Controllers.LeaveRequestsController",
+    "Method": "Approve",
+    "RelativePath": "api/v1/LeaveRequests/{id}/approve",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Leave.Api.Controllers.LeaveRequestsController",
+    "Method": "Reject",
+    "RelativePath": "api/v1/LeaveRequests/{id}/reject",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "dto",
+        "Type": "HRErp.Leave.Api.DTOs.RejectDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Leave.Api.Controllers.LeaveRequestsController",
+    "Method": "GetMine",
+    "RelativePath": "api/v1/LeaveRequests/mine",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Leave.Api.Controllers.LeaveRequestsController",
+    "Method": "GetPending",
+    "RelativePath": "api/v1/LeaveRequests/pending",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Leave.Api.Controllers.LeaveTypesController",
+    "Method": "GetAll",
+    "RelativePath": "api/v1/LeaveTypes",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Leave.Api.Controllers.PermissionRequestsController",
+    "Method": "Create",
+    "RelativePath": "api/v1/PermissionRequests",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "dto",
+        "Type": "HRErp.Leave.Api.DTOs.CreatePermissionRequestDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Leave.Api.Controllers.PermissionRequestsController",
+    "Method": "Approve",
+    "RelativePath": "api/v1/PermissionRequests/{id}/approve",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Leave.Api.Controllers.PermissionRequestsController",
+    "Method": "Reject",
+    "RelativePath": "api/v1/PermissionRequests/{id}/reject",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "dto",
+        "Type": "HRErp.Leave.Api.DTOs.RejectDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Leave.Api.Controllers.PermissionRequestsController",
+    "Method": "GetMine",
+    "RelativePath": "api/v1/PermissionRequests/mine",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HRErp.Leave.Api.Controllers.PermissionRequestsController",
+    "Method": "GetPending",
+    "RelativePath": "api/v1/PermissionRequests/pending",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  }
+]

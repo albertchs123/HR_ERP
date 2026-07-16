@@ -1,0 +1,110 @@
+﻿@page "/shifts"
+@rendermode InteractiveServer
+@using System.Net.Http.Json
+@inject HRErp.Web.Admin.Services.GatewayApiClient Api
+@inject IHttpContextAccessor HttpContextAccessor
+@inject NavigationManager Navigation
+<PageTitle>Kelola Shift</PageTitle>
+<h3>Kelola Shift</h3>
+<button class="btn btn-primary mb-3" @onclick="OpenCreate">+ Tambah Shift</button>
+<table class="table table-bordered">
+    <thead><tr><th>Nama</th><th>Mulai</th><th>Selesai</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var s in _shifts)
+        {
+            <tr>
+                <td>@s.Name</td>
+                <td>@s.StartTime</td>
+                <td>@s.EndTime</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" @onclick="() => OpenEdit(s)">Edit</button>
+                    <button class="btn btn-sm btn-danger" @onclick="() => Delete(s.Id)">Hapus</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+@if (_showForm)
+{
+    <div class="card p-3 mt-3" style="max-width:400px">
+        <h5>@(_editingId is null ? "Tambah" : "Edit") Shift</h5>
+        <div class="mb-2"><label>Nama</label><input class="form-control" @bind="_formName" /></div>
+        <div class="mb-2">
+            <label>Jam Mulai (HH:mm:ss)</label><input class="form-control" @bind="_formStart"
+                                                      placeholder="08:00:00" />
+        </div>
+        <div class="mb-2">
+            <label>Jam Selesai (HH:mm:ss)</label><input class="form-control" @bind="_formEnd"
+                                                        placeholder="16:00:00" />
+        </div>
+        <button class="btn btn-success" @onclick="Save">Simpan</button>
+        <button class="btn btn-secondary ms-2" @onclick="() => _showForm = false">Batal</button>
+    </div>
+}
+@code {
+    private record ShiftDto(int Id, string Name, string StartTime, string EndTime);
+    private List<ShiftDto> _shifts = new();
+    private bool _showForm;
+    private int? _editingId;
+    private string _formName = "";
+    private string _formStart = "";
+    private string _formEnd = "";
+    protected override async Task OnInitializedAsync()
+    {
+        var user = HttpContextAccessor.HttpContext?.User;
+        if (user?.Identity?.IsAuthenticated != true)
+        {
+            Navigation.NavigateTo("/login", forceLoad: true);
+            return;
+        }
+        if (!user.IsInRole("SuperAdmin") && !user.IsInRole("Admin"))
+        {
+            Navigation.NavigateTo("/", forceLoad: true);
+            return;
+        }
+        await LoadData();
+    }
+    private string GetToken() => HttpContextAccessor.HttpContext?.User.FindFirst("access_token")?.Value ?? "";
+    private async Task LoadData()
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        var result = await client.GetFromJsonAsync<ApiEnvelope<List<ShiftDto>>>("employee/api/v1/shifts");
+    _shifts = result?.Data ?? new();
+    }
+    private void OpenCreate()
+    {
+        _editingId = null; _formName = ""; _formStart = ""; _formEnd = ""; _showForm = true;
+    }
+    private void OpenEdit(ShiftDto s)
+    {
+        _editingId = s.Id; _formName = s.Name; _formStart = s.StartTime; _formEnd = s.EndTime; _showForm = true;
+    }
+    private async Task Save()
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        if (_editingId is null)
+            await client.PostAsJsonAsync("employee/api/v1/shifts", new
+            {
+                name = _formName,
+                startTime = _formStart,
+                endTime = _formEnd
+            });
+        else
+            await client.PutAsJsonAsync($"employee/api/v1/shifts/{_editingId}", new
+            {
+                name = _formName,
+                startTime =
+            _formStart,
+                endTime = _formEnd
+            });
+        _showForm = false;
+        await LoadData();
+    }
+    private async Task Delete(int id)
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        await client.DeleteAsync($"employee/api/v1/shifts/{id}");
+        await LoadData();
+    }
+    private class ApiEnvelope<T> { public bool Success { get; set; } public T? Data { get; set; } }
+}

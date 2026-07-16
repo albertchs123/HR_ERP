@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "hyL73++S3UQ=",
+  "success": true,
+  "projectFilePath": "D:\\FILE\\Project\\HRErp\\HRErp.Gateway\\HRErp.Gateway.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Christss\\.nuget\\packages\\system.io.hashing\\8.0.0\\system.io.hashing.8.0.0.nupkg.sha512",
+    "C:\\Users\\Christss\\.nuget\\packages\\yarp.reverseproxy\\2.3.0\\yarp.reverseproxy.2.3.0.nupkg.sha512"
+  ],
+  "logs": []
+}

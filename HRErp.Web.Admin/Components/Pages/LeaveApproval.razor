@@ -1,0 +1,89 @@
+﻿@page "/leave-approval"
+@rendermode InteractiveServer
+@implements IAsyncDisposable
+@using System.Net.Http.Json
+@inject HRErp.Web.Admin.Services.GatewayApiClient Api
+@inject IHttpContextAccessor HttpContextAccessor
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<h3>Approval Cuti</h3>
+
+<div id="leave-approval-table"></div>
+
+@code {
+    private record LeaveRequestDto(int Id, string EmployeeName, string DepartmentName, string LeaveTypeName,
+        DateTime StartDate, DateTime EndDate, int TotalDays, string Reason, string Status);
+    private class ApiEnvelope<T> { public bool Success { get; set; } public T? Data { get; set; } public string? Message { get; set; } }
+
+    private DotNetObjectReference<LeaveApproval>? _dotNetRef;
+    private bool _mounted;
+
+    private string GetToken() => HttpContextAccessor.HttpContext?.User.FindFirst("access_token")?.Value ?? "";
+
+    protected override void OnInitialized()
+    {
+        var user = HttpContextAccessor.HttpContext?.User;
+        var isAdminUp = user?.Identity?.IsAuthenticated == true &&
+            (user.IsInRole("Admin") || user.IsInRole("SuperAdmin"));
+        if (!isAdminUp)
+        {
+            Nav.NavigateTo("/", forceLoad: true);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _dotNetRef = DotNetObjectReference.Create(this);
+            await LoadAndMount();
+        }
+    }
+
+    private async Task<List<LeaveRequestDto>> FetchAll()
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        var result = await client.GetFromJsonAsync<ApiEnvelope<List<LeaveRequestDto>>>("leave/api/v1/leaverequests");
+        return result?.Data ?? new();
+    }
+
+    private async Task LoadAndMount()
+    {
+        var data = await FetchAll();
+        await JS.InvokeVoidAsync("mountLeaveApprovalTable", "leave-approval-table", data, _dotNetRef);
+        _mounted = true;
+    }
+
+    [JSInvokable]
+    public async Task ApproveFromJs(int id)
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        await client.PutAsJsonAsync($"leave/api/v1/leaverequests/{id}/approve", new { });
+        await RefreshData();
+    }
+
+    [JSInvokable]
+    public async Task RejectFromJs(int id, string? reason)
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        await client.PutAsJsonAsync($"leave/api/v1/leaverequests/{id}/reject", new { reason });
+        await RefreshData();
+    }
+
+    private async Task RefreshData()
+    {
+        var data = await FetchAll();
+        await JS.InvokeVoidAsync("updateLeaveApprovalTable", "leave-approval-table", data);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_mounted)
+        {
+            try { await JS.InvokeVoidAsync("unmountLeaveApprovalTable", "leave-approval-table"); }
+            catch (JSDisconnectedException) { }
+        }
+        _dotNetRef?.Dispose();
+    }
+}

@@ -1,0 +1,96 @@
+﻿@page "/positions"
+@rendermode InteractiveServer
+@using System.Net.Http.Json
+@inject HRErp.Web.Admin.Services.GatewayApiClient Api
+@inject IHttpContextAccessor HttpContextAccessor
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@implements IAsyncDisposable
+<PageTitle>Daftar Posisi</PageTitle>
+<h3>Daftar Posisi</h3>
+@if (_canManage)
+{
+    <button class="btn btn-primary mb-3" @onclick="OpenCreate">+ Tambah Posisi</button>
+}
+<div id="position-table-root"></div>
+@if (_showForm)
+{
+    <div class="card p-3 mt-3" style="max-width:400px">
+        <h5>@(_editingId is null ? "Tambah" : "Edit") Posisi</h5>
+        <div class="mb-2"><label>Nama</label><input class="form-control" @bind="_formName" /></div>
+        <div class="mb-2"><label>Level</label><input type="number" class="form-control" @bind="_formLevel" /></div>
+        <button class="btn btn-success" @onclick="Save">Simpan</button>
+        <button class="btn btn-secondary ms-2" @onclick="() => _showForm = false">Batal</button>
+    </div>
+}
+@code {
+    private record PositionDto(int Id, string Name, int Level);
+    private class ApiEnvelope<T> { public bool Success { get; set; } public T? Data { get; set; } }
+    private bool _canManage;
+    private bool _showForm;
+    private int? _editingId;
+    private string _formName = "";
+    private int _formLevel = 1;
+    private DotNetObjectReference<Positions>? _dotNetRef;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var user = HttpContextAccessor.HttpContext?.User;
+        if (user?.Identity?.IsAuthenticated != true)
+        {
+            Navigation.NavigateTo("/login", forceLoad: true);
+            return;
+        }
+        _canManage = user.IsInRole("SuperAdmin") || user.IsInRole("Admin");
+        _dotNetRef = DotNetObjectReference.Create(this);
+        await LoadAndMount();
+    }
+    private string GetToken() => HttpContextAccessor.HttpContext?.User.FindFirst("access_token")?.Value ?? "";
+    private async Task LoadAndMount()
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        var result = await client.GetFromJsonAsync<ApiEnvelope<List<PositionDto>>>("employee/api/v1/positions");
+        await JS.InvokeVoidAsync("mountPositionTable", "position-table-root", result?.Data ?? new(), _dotNetRef,
+        _canManage);
+    }
+    private void OpenCreate()
+    {
+        _editingId = null; _formName = ""; _formLevel = 1; _showForm = true;
+    }
+    [JSInvokable]
+    public void EditPositionFromJs(int id, string name, int level)
+    {
+        _editingId = id; _formName = name; _formLevel = level; _showForm = true;
+        StateHasChanged();
+    }
+    [JSInvokable]
+    public async Task DeletePositionFromJs(int id)
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        await client.DeleteAsync($"employee/api/v1/positions/{id}");
+        await LoadAndMount();
+    }
+    private async Task Save()
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        if (_editingId is null)
+            await client.PostAsJsonAsync("employee/api/v1/positions", new { name = _formName, level = _formLevel });
+        else
+            await client.PutAsJsonAsync($"employee/api/v1/positions/{_editingId}", new
+            {
+                name = _formName,
+                level =
+            _formLevel
+            });
+        _showForm = false;
+        await LoadAndMount();
+    }
+    public async ValueTask DisposeAsync()
+    {
+        if (_dotNetRef is not null)
+        {
+            try { await JS.InvokeVoidAsync("unmountPositionTable", "position-table-root"); } catch { }
+            _dotNetRef.Dispose();
+        }
+    }
+}

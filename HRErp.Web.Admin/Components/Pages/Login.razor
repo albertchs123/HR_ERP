@@ -1,0 +1,48 @@
+﻿@page "/login"
+@using HRErp.Web.Admin.Components.Layout
+@layout EmptyLayout
+
+<div class="login-wrapper">
+    <div class="login-card">
+        <div class="login-brand">
+            <i class="bi bi-building-fill"></i>
+            <h1>HR ERP</h1>
+            <p>Masuk untuk melanjutkan</p>
+        </div>
+
+        @if (Error)
+        {
+            <div class="alert alert-danger py-2 small">
+                <i class="bi bi-exclamation-triangle-fill"></i> Username atau password salah
+            </div>
+        }
+
+        <form method="post" action="/Account/Login">
+            <input type="hidden" name="returnUrl" value="" />
+            <div class="mb-3">
+                <label class="form-label small">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                    <input type="text" name="username" class="form-control" required autofocus />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                    <input type="password" name="password" class="form-control" required />
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 mt-2">
+                <i class="bi bi-box-arrow-in-right"></i> Login
+            </button>
+        </form>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? ErrorParam { get; set; }
+
+    private bool Error => !string.IsNullOrEmpty(ErrorParam);
+}

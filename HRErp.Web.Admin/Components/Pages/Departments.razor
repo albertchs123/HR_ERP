@@ -1,0 +1,96 @@
+﻿@page "/departments"
+@rendermode InteractiveServer
+@using System.Net.Http.Json
+@inject HRErp.Web.Admin.Services.GatewayApiClient Api
+@inject IHttpContextAccessor HttpContextAccessor
+@inject NavigationManager Navigation
+<PageTitle>Kelola Departemen</PageTitle>
+<h3>Kelola Departemen</h3>
+<button class="btn btn-primary mb-3" @onclick="OpenCreate">+ Tambah Departemen</button>
+<table class="table table-bordered">
+    <thead><tr><th>Code</th><th>Name</th><th>Total Karyawan</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var d in _departments)
+        {
+            <tr>
+                <td>@d.Code</td>
+                <td>@d.Name</td>
+                <td>@d.TotalEmployees</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" @onclick="() => OpenEdit(d)">Edit</button>
+                    <button class="btn btn-sm btn-danger" @onclick="() => Delete(d.Id)">Hapus</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+@if (_showForm)
+{
+    <div class="card p-3 mt-3" style="max-width:400px">
+        <h5>@(_editingId is null ? "Tambah" : "Edit") Departemen</h5>
+        <div class="mb-2"><label>Code</label><input class="form-control" @bind="_formCode" /></div>
+        <div class="mb-2"><label>Name</label><input class="form-control" @bind="_formName" /></div>
+        <button class="btn btn-success" @onclick="Save">Simpan</button>
+        <button class="btn btn-secondary ms-2" @onclick="() => _showForm = false">Batal</button>
+    </div>
+}
+@code {
+    private record DepartmentDto(int Id, string Code, string Name, int TotalEmployees);
+    private List<DepartmentDto> _departments = new();
+    private bool _showForm;
+    private int? _editingId;
+    private string _formCode = "";
+    private string _formName = "";
+    protected override async Task OnInitializedAsync()
+    {
+        var user = HttpContextAccessor.HttpContext?.User;
+        if (user?.Identity?.IsAuthenticated != true)
+        {
+            Navigation.NavigateTo("/login", forceLoad: true);
+            return;
+        }
+        if (!user.IsInRole("SuperAdmin") && !user.IsInRole("Admin"))
+        {
+            Navigation.NavigateTo("/", forceLoad: true);
+            return;
+        }
+        await LoadData();
+    }
+    private string GetToken() => HttpContextAccessor.HttpContext?.User.FindFirst("access_token")?.Value ?? "";
+    private async Task LoadData()
+    {
+        var client = Api.CreateAuthedClient(GetToken());
+        var result = await client.GetFromJsonAsync<ApiEnvelope<List<DepartmentDto>>>("employee/api/v1/departments");
+        _departments = result?.Data ?? new();
+    }
+    private void OpenCreate()
+{
+_editingId = null; _formCode = ""; _formName = ""; _showForm = true;
+}
+private void OpenEdit(DepartmentDto d)
+{
+    _editingId = d.Id; _formCode = d.Code; _formName = d.Name; _showForm = true;
+}
+private async Task Save()
+{
+    var client = Api.CreateAuthedClient(GetToken());
+    if (_editingId is null)
+        await client.PostAsJsonAsync("employee/api/v1/departments", new { code = _formCode, name = _formName });
+    else
+        await client.PutAsJsonAsync($"employee/api/v1/departments/{_editingId}", new
+        {
+            code = _formCode,
+            name =
+        _formName
+        });
+    _showForm = false;
+    await LoadData();
+}
+private async Task Delete(int id)
+{
+    var client = Api.CreateAuthedClient(GetToken());
+    await client.DeleteAsync($"employee/api/v1/departments/{id}");
+    await LoadData();
+}
+private class ApiEnvelope<T> { public bool Success { get; set; } public T? Data { get; set; } }
+}

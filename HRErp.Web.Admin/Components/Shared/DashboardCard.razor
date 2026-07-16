@@ -1,0 +1,13 @@
+﻿<div class="col-md-4 col-lg-3">
+    <a href="@Href" class="dashboard-card">
+        <div class="dashboard-card-icon"><i class="bi @Icon"></i></div>
+        <div class="dashboard-card-title">@Title</div>
+        <div class="dashboard-card-action">Buka <i class="bi bi-arrow-right"></i></div>
+    </a>
+</div>
+
+@code {
+    [Parameter] public string Icon { get; set; } = "bi-box";
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Href { get; set; } = "#";
+}
