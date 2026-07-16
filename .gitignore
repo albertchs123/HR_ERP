@@ -1,0 +1,33 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+bin/
+obj/
+packages/
+TestResults/
+*.publishsettings
+publish/
+
+# Rider / VS Code (opsional, biarin kalau kamu pakai)
+.idea/
+*.iml
+
+# Flutter / Dart
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/build/
+.pub-cache/
+.pub/
+hr_erp_mobile/android/.gradle/
+hr_erp_mobile/android/local.properties
+hr_erp_mobile/ios/Flutter/Flutter.framework
+hr_erp_mobile/ios/Flutter/Flutter.podspec
+
+# OS
+.DS_Store
+Thumbs.db
